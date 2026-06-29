@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/chromedp/chromedp"
 	"github.com/chromedp/cdproto/network"
+	"github.com/chromedp/chromedp"
 )
 
 const (
@@ -148,28 +148,30 @@ func (c CSV) SaveEntries() error {
 
 func GetAuthCookie() (string, error) {
 	fmt.Println("Starting Chrome browser...")
-	
+
 	// Create context with timeout
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	
+
 	// Start with headless disabled so user can interact
-	opts := append(chromedp.DefaultExecAllocatorOptions[:],
+	opts := append(
+		chromedp.DefaultExecAllocatorOptions[:],
 		chromedp.Flag("headless", false),
 		chromedp.Flag("disable-gpu", true),
 		chromedp.Flag("no-sandbox", true),
 		chromedp.Flag("disable-dev-shm-usage", true),
 	)
-	
+
 	allocCtx, cancel2 := chromedp.NewExecAllocator(ctx, opts...)
 	defer cancel2()
-	
+
 	ctx, cancel3 := chromedp.NewContext(allocCtx)
 	defer cancel3()
 
 	fmt.Println("Navigating to Garmin Connect login page...")
 	// Open login page and wait for user to log in
-	err := chromedp.Run(ctx,
+	err := chromedp.Run(
+		ctx,
 		chromedp.Navigate("https://connect.garmin.com/signin/"),
 		chromedp.WaitVisible(`#username`, chromedp.ByID), // Wait for login form
 	)
@@ -182,7 +184,8 @@ func GetAuthCookie() (string, error) {
 	fmt.Scanln() // Wait for user confirmation
 
 	// Navigate to import page
-	err = chromedp.Run(ctx,
+	err = chromedp.Run(
+		ctx,
 		chromedp.Navigate("https://connect.garmin.com/modern/import-data"),
 		chromedp.Sleep(2*time.Second), // Wait for page to load
 	)
