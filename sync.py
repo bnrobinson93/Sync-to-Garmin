@@ -17,6 +17,7 @@ VAULT = Path("~/Documents/Vault/Periodic/Weekly").expanduser()
 TOKENS = "~/.garminconnect"
 HEIGHT_IN = 74
 LBS_PER_KG = 2.20462
+MIN_LBS, MAX_LBS = 100, 400
 
 
 def weigh_ins():
@@ -26,6 +27,9 @@ def weigh_ins():
         if not match:
             continue
         lbs, fat = map(float, match.groups())
+        # Exit rather than skip: once a later week syncs, a skipped one is never retried.
+        if not MIN_LBS <= lbs <= MAX_LBS or not 0 < fat < 100:
+            sys.exit(f"implausible weigh-in, fix the note and rerun: {note}: {line.strip()}")
         year, week = map(int, note.stem.split("-W"))
         # Notes don't record the weigh-in day, so use Saturday morning.
         when = datetime.datetime.combine(
